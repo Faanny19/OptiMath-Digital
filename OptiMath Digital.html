@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OptiMath Digital — Herramienta</title>
+  <!-- Tailwind-like minimal styles (no external dependency required) -->
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#9ca3af;--accent:#F59E0B;--glass: rgba(255,255,255,0.04)}
+    *{box-sizing:border-box;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#071028 0%, #07192a 100%);color:#e6eef8}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:4px 0 0;color:var(--muted)}
+    .grid{display:grid;gap:16px}
+    .two-col{grid-template-columns:1fr 420px}
+    .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=number], select{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+    .row{display:flex;gap:10px}
+    .small{flex:1}
+    .btn{background:var(--accent);color:#071028;padding:10px 12px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+    .kpi-row{display:flex;gap:12px;flex-wrap:wrap}
+    .kpi{background:var(--glass);padding:10px;border-radius:10px;min-width:140px}
+    .kpi h3{margin:0;font-size:14px}
+    .kpi p{margin:6px 0 0;font-size:18px;font-weight:700}
+    canvas{background:transparent}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .note{font-size:13px;color:var(--muted)}
+    .recommendation{background:linear-gradient(90deg,#052238, #09324a);padding:10px;border-radius:10px}
+    pre{white-space:pre-wrap;font-size:13px;color:var(--muted)}
+  
+/* --- Responsive Improvements --- */
+/* --- Responsive Fix Full Rewrite --- */
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+form input, form select, form button {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.result-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.card {
+  flex: 1 1 350px;
+  box-sizing: border-box;
+}
+
+canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* Tablets */
+@media (max-width: 992px) {
+  h1 { font-size: 2rem; }
+  .result-section { flex-direction: column; }
+}
+
+/* Celulares grandes */
+@media (max-width: 768px) {
+  h1 { font-size: 1.6rem; text-align:center; }
+  .card { padding: 15px; }
+  .export-buttons { flex-direction: column; }
+}
+
+/* Celulares pequeños */
+@media (max-width: 480px) {
+  h1 { font-size: 1.4rem; }
+  label { font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">OM</div>
+      <div>
+        <h1>OptiMath Digital — Calculadora de métricas</h1>
+        <p class="lead">Ingresa métricas y cantidades de contenido para obtener estimaciones, gráficas y recomendaciones automáticas.</p>
+      </div>
+    </header>
+
+    <main class="grid two-col" style="margin-top:18px">
+      <!-- Left: form + results -->
+      <section class="card">
+        <h2 style="margin-top:0">Ingreso de datos</h2>
+        <p class="muted">Rellena las métricas del periodo (semana/mes) que quieras analizar.</p>
+
+        <div style="margin-top:12px">
+          <label>Seguidores (inicio)</label>
+          <input id="followers_start" type="number" value="2000" />
+        </div>
+        <div style="margin-top:12px">
+          <label>Seguidores (final)</label>
+          <input id="followers_end" type="number" value="2100" />
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <div class="small">
+            <label>Likes totales</label>
+            <input id="likes" type="number" value="500" />
+          </div>
+          <div class="small">
+            <label>Comentarios totales</label>
+            <input id="comments" type="number" value="50" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Impresiones totales (si no, deja 0)</label>
+          <input id="impressions" type="number" value="6500" />
+        </div>
+
+        <h3 style="margin:14px 0 6px">Cantidad de contenidos (por periodo)</h3>
+        <div class="row">
+          <div class="small">
+            <label>Reels</label>
+            <input id="reels" type="number" value="3" />
+          </div>
+          <div class="small">
+            <label>Carruseles</label>
+            <input id="carousels" type="number" value="2" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <div class="small">
+            <label>Posts</label>
+            <input id="posts" type="number" value="4" />
+          </div>
+          <div class="small">
+            <label>Historias</label>
+            <input id="stories" type="number" value="7" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
+          <button class="btn" id="calcBtn">Calcular métricas</button>
+          <button class="btn" id="exportCSV">Exportar CSV</button>
+          <button class="btn" id="printReport">Imprimir / Guardar PDF</button>
+        </div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)" />
+
+        <div class="kpi-row" id="kpis">
+          <!-- KPIs generated by JS -->
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="recommendation" id="recommendation_box">
+            <strong>Recomendaciones</strong>
+            <p id="recs" class="note">Presiona "Calcular métricas" para ver recomendaciones automáticas basadas en tus datos.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Notas (para tu informe)</label>
+          <pre id="notes">Modelo: Coeficientes CI (Reels=1.8, Carruseles=1.4, Posts=1.0, Historias=0.4) | CV (Reels=2.0, Carruseles=1.5, Posts=1.0, Historias=0.5)</pre>
+        </div>
+      </section>
+
+      <!-- Right: charts -->
+      <aside class="card">
+        <h3 style="margin-top:0">Gráficas y proyección</h3>
+        <canvas id="chart_bar" height="150"></canvas>
+        <canvas id="chart_line" height="140" style="margin-top:12px"></canvas>
+        <canvas id="chart_pie" height="140" style="margin-top:12px"></canvas>
+
+        <div style="margin-top:12px">
+          <h4 style="margin:6px 0">Proyección (línea)</h4>
+          <p class="muted">Se usa un modelo lineal simple para proyectar X periodos adelante.</p>
+        </div>
+
+      </aside>
+
+    </main>
+
+    <footer class="container">
+      <p class="muted">OptiMath Digital — versión demo HTML/CSS/JS. Código listo para usar y adaptar. Puedes exportar CSV o imprimir para PDF.</p>
+    </footer>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // JavaScript: cálculos, gráficos y export
+
+    // Coeficientes definidos para el modelo
+    const CI = {reels:1.8, carousels:1.4, posts:1.0, stories:0.4};
+    const CV = {reels:2.0, carousels:1.5, posts:1.0, stories:0.5};
+
+    // Helpers
+    const $ = id => document.getElementById(id);
+
+    function formatNumber(n){
+      return (Math.round(n*100)/100).toLocaleString('es-CL');
+    }
+
+    // Cálculo de métricas
+    function calculate() {
+      const followers_start = Number($('followers_start').value) || 0;
+      const followers_end = Number($('followers_end').value) || 0;
+      const likes = Number($('likes').value) || 0;
+      const comments = Number($('comments').value) || 0;
+      const impressions = Number($('impressions').value) || 0;
+      const reels = Number($('reels').value) || 0;
+      const carousels = Number($('carousels').value) || 0;
+      const posts = Number($('posts').value) || 0;
+      const stories = Number($('stories').value) || 0;
+
+      const posts_count = Math.max(1, reels + carousels + posts + stories);
+
+      // Engagement rate (%) per follower average
+      const followers_avg = (followers_start + followers_end)/2 || 1;
+      const engagementRate = ((likes + comments) / posts_count) / followers_avg * 100;
+
+      // Growth %
+      const growth = followers_start>0 ? ((followers_end - followers_start) / followers_start) * 100 : 0;
+
+      // Reach estimate
+      const reach_est = impressions>0 ? impressions/1.3 : ( (reels*CV.reels + carousels*CV.carousels + posts*CV.posts + stories*CV.stories) * (followers_avg/100) );
+
+      // IET & VET (Interacciones Estimadas Totales y Visibilidad)
+      const IET = reels*CI.reels + carousels*CI.carousels + posts*CI.posts + stories*CI.stories;
+      const VET = reels*CV.reels + carousels*CV.carousels + posts*CV.posts + stories*CV.stories;
+
+      // Success score (0-100). Normalizamos componentes.
+      const eng_norm = Math.min(100, engagementRate * 10); // heurística
+      const growth_norm = Math.min(100, Math.max(-100, growth));
+      const iet_norm = Math.min(100, IET*10);
+      const successScore = Math.round((0.5*eng_norm + 0.3*growth_norm + 0.2*iet_norm));
+
+      // Proyección lineal simple (pendiente: crecimiento absoluto de seguidores por periodo)
+      const deltaFollowers = followers_end - followers_start;
+      const m = deltaFollowers; // pendiente por periodo
+      const b = followers_end;
+      const projPeriods = 6; // mostrar 6 periodos
+      const projection = [];
+      for(let i=1;i<=projPeriods;i++){
+        projection.push(Math.round(b + m * i));
+      }
+
+      return {
+        followers_start, followers_end, followers_avg, likes, comments, impressions,
+        reels, carousels, posts, stories, posts_count,
+        engagementRate, growth, reach_est, IET, VET, successScore, projection
+      };
+    }
+
+    // UI Update
+    function render() {
+      const r = calculate();
+      const kpiBox = $('kpis');
+      kpiBox.innerHTML = '';
+
+      function addKPI(title, value, sub){
+        const el = document.createElement('div');el.className='kpi';
+        el.innerHTML = `<h3>${title}</h3><p>${value}</p><div class="muted" style="margin-top:6px">${sub||''}</div>`;
+        kpiBox.appendChild(el);
+      }
+
+      addKPI('Engagement rate', formatNumber(r.engagementRate)+' %','(promedio por post vs seguidores)');
+      addKPI('Crecimiento', formatNumber(r.growth)+' %','(periodo actual vs anterior)');
+      addKPI('Alcance estimado', formatNumber(r.reach_est),'(estimado)');
+      addKPI('Interacciones estimadas (IET)', formatNumber(r.IET),'(modelo por tipo de contenido)');
+      addKPI('Visibilidad (VET)', formatNumber(r.VET),'(coef. visibilidad por tipo)');
+      addKPI('Éxito (score)', r.successScore + ' / 100','(métrica compuesta)');
+
+      // Recomendaciones simples (reglas heurísticas)
+      const recs = [];
+      if(r.reels < 2){ recs.push('Considera aumentar reels: son los que generan mayor visibilidad.'); }
+      if(r.carousels < 1 && r.posts>2) { recs.push('Agregar carruseles puede aumentar interacciones por publicación.'); }
+      if(r.stories > r.posts + r.carousels + r.reels) { recs.push('Tienes muchas historias: combina con contenido de formato largo (reels/carruseles).'); }
+      if(r.engagementRate > 5) { recs.push('Buen engagement: incrementa volumen de publicaciones para convertir engagement en crecimiento.'); }
+      if(r.growth <= 0) { recs.push('Crecimiento nulo o negativo: revisa frecuencia y calidad, prueba más reels.'); }
+      if(recs.length===0) recs.push('Tus métricas están equilibradas. Mantén la estrategia y monitorea cambios.');
+
+      $('recs').textContent = recs.join(' ');
+
+      // Charts data
+      updateCharts(r);
+
+      // Notes for report
+      $('notes').textContent = `Modelo: CI(Reels=${CI.reels},Carus=${CI.carousels},Posts=${CI.posts},Stories=${CI.stories}) | CV(Reels=${CV.reels},Carus=${CV.carousels},Posts=${CV.posts},Stories=${CV.stories})\nProyección lineal (6 periodos): ${r.projection.join(', ')}`;
+    }
+
+    // Charts
+    let barChart,lineChart,pieChart;
+    function initCharts(){
+      const ctxBar = $('chart_bar').getContext('2d');
+      const ctxLine = $('chart_line').getContext('2d');
+      const ctxPie = $('chart_pie').getContext('2d');
+
+      barChart = new Chart(ctxBar,{
+        type:'bar',data:{labels:['Reels','Carruseles','Posts','Historias'],datasets:[{label:'Cantidad contenidos',data:[3,2,4,7],backgroundColor:['#60a5fa','#a78bfa','#f97316','#fbbf24']}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+      });
+
+      lineChart = new Chart(ctxLine,{
+        type:'line',data:{labels:["T+1","T+2","T+3","T+4","T+5","T+6"],datasets:[{label:'Proyección seguidores',data:[2150,2200,2250,2300,2350,2400],fill:false,borderWidth:2}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:false}}}
+      });
+
+      pieChart = new Chart(ctxPie,{
+        type:'pie',data:{labels:['Reels','Carruseles','Posts','Historias'],datasets:[{label:'Interacciones por tipo',data:[54,18,20,8],backgroundColor:['#60a5fa','#a78bfa','#f97316','#fbbf24']}]},options:{plugins:{legend:{position:'bottom'}}}
+      });
+    }
+
+    function updateCharts(r){
+      // Update bar
+      barChart.data.datasets[0].data = [r.reels, r.carousels, r.posts, r.stories];
+      barChart.update();
+
+      // Update line projection
+      lineChart.data.datasets[0].data = r.projection;
+      lineChart.update();
+
+      // Update pie based on estimated interactions per type (CI * count)
+      const dataPie = [r.reels*CI.reels, r.carousels*CI.carousels, r.posts*CI.posts, r.stories*CI.stories];
+      pieChart.data.datasets[0].data = dataPie;
+      pieChart.update();
+    }
+
+    // Export CSV
+    function exportCSV(){
+      const r = calculate();
+      const rows = [
+        ['metric','value'],
+        ['followers_start',r.followers_start],
+        ['followers_end',r.followers_end],
+        ['likes',r.likes],
+        ['comments',r.comments],
+        ['impressions',r.impressions],
+        ['reels',r.reels],['carousels',r.carousels],['posts',r.posts],['stories',r.stories],
+        ['engagementRate',r.engagementRate],['growth_percent',r.growth],['reach_est',r.reach_est],['IET',r.IET],['VET',r.VET],['successScore',r.successScore]
+      ];
+      const csv = rows.map(r=>r.map(String).map(v=>`"${v.replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'optimath_digital_metrics.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    // Print (user can save as PDF)
+    function printReport(){
+      window.print();
+    }
+
+    // Event bindings
+    document.addEventListener('DOMContentLoaded', ()=>{
+      initCharts();
+      render();
+      $('calcBtn').addEventListener('click', render);
+      $('exportCSV').addEventListener('click', exportCSV);
+      $('printReport').addEventListener('click', printReport);
+    });
+
+  </script>
+    <!-- Script ExcelJS -->
+    <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+    <script>
+      async function exportToExcel() {
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet('OptiMath Metrics');
+
+        // Datos de ejemplo tomados del formulario y cálculos existentes
+        const likes = document.getElementById('likes').value;
+        const posts = document.getElementById('posts').value;
+        const impresiones = document.getElementById('impresiones').value;
+        const seguidores = document.getElementById('seguidores').value;
+
+        // Encabezados
+        sheet.addRow(['Métrica', 'Valor', 'Fórmula']);
+
+        // Filas con fórmulas reales en Excel
+        sheet.addRow(['Engagement Rate', null, '=B5/B6']);
+        sheet.addRow(['Crecimiento Mensual (estimado)', null, '=B7*1.12']);
+        sheet.addRow(['Impresiones', impresiones, 'Dato ingresado']);
+        sheet.addRow(['Interacciones Totales', likes, 'Dato ingresado']);
+        sheet.addRow(['Seguidores', seguidores, 'Dato ingresado']);
+
+        // Capturar el gráfico existente como imagen PNG
+        const canvas = document.getElementById('resultsChart');
+        if (canvas) {
+          const imgData = canvas.toDataURL('image/png');
+          const imageId = workbook.addImage({
+            base64: imgData,
+            extension: 'png'
+          });
+          sheet.addImage(imageId, {
+            tl: { col: 4, row: 1 },
+            ext: { width: 500, height: 300 }
+          });
+        }
+
+        // Descargar archivo
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'OptiMath_Reporte.xlsx';
+        link.click();
+      }
+    </script>
+
+</body>
+</html>
